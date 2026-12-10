@@ -7,6 +7,7 @@ import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductDetailsPage extends StatelessWidget {
@@ -133,56 +134,44 @@ class ProductDetailsPage extends StatelessWidget {
                     buildWhen:
                         (previous, current) =>
                             current is FavoriteLoaded ||
-                            current is FavoriteInitial ||
-                            (current is SetFavoriteLoading &&
-                                current.productId == product.id) ||
-                            (current is FavoriteRemoving &&
-                                current.productId == product.id),
+                            current is FavoriteInitial,
                     builder: (context, favState) {
-                      final isFavLoading =
-                          (favState is SetFavoriteLoading &&
-                              favState.productId == product.id) ||
-                          (favState is FavoriteRemoving &&
-                              favState.productId == product.id);
                       final isFav =
                           favState is FavoriteLoaded
                               ? favState.favoriteProducts.any(
                                 (p) => p.id == product.id,
                               )
-                              : product.isFavorite;
+                              : cubitFavoriteProduct.isFavorite(product.id) ||
+                                  product.isFavorite;
 
                       return Material(
                         color: cardBg,
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),
-                          onTap:
-                              isFavLoading
-                                  ? null
-                                  : () => cubitFavoriteProduct.setFavorite(
-                                    product,
-                                  ),
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            cubitFavoriteProduct.setFavorite(product);
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(10.0),
-                            child:
-                                isFavLoading
-                                    ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator.adaptive(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                    : Icon(
-                                      isFav
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
-                                      color:
-                                          isFav
-                                              ? AppColors.red
-                                              : textColor,
-                                      size: 20,
-                                    ),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              transitionBuilder: (child, animation) {
+                                return ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                );
+                              },
+                              child: Icon(
+                                isFav
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                key: ValueKey<bool>(isFav),
+                                color: isFav ? AppColors.red : textColor,
+                                size: 20,
+                              ),
+                            ),
                           ),
                         ),
                       );
@@ -287,7 +276,9 @@ class ProductDetailsPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                context.tr('select_size'),
+                                product.requiresSizeSelection
+                                    ? context.tr('select_size')
+                                    : (context.isArabic ? 'الكمية' : 'Quantity'),
                                 style: Theme.of(context).textTheme.titleMedium!
                                     .copyWith(
                                       fontWeight: FontWeight.w700,
@@ -321,64 +312,66 @@ class ProductDetailsPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
-                          BlocBuilder<
-                            ProductDetailsCubit,
-                            ProductDetailsState
-                          >(
-                            bloc: cubitProductDetails,
-                            buildWhen:
-                                (previous, current) =>
-                                    current is SizeSelected ||
-                                    current is ProductDetailsLoaded,
-                            builder: (context, sizeState) {
-                              final currentSize =
-                                  sizeState is SizeSelected
-                                      ? sizeState.size
-                                      : cubitProductDetails.selectedSize;
-                              return Wrap(
-                                spacing: 10,
-                                children:
-                                    ProductSize.values.map((itemSize) {
-                                      final isSelected =
-                                          currentSize == itemSize;
-                                      return ChoiceChip(
-                                        label: Text(itemSize.name),
-                                        selected: isSelected,
-                                        showCheckmark: false,
-                                        selectedColor:
-                                            isDark
-                                                ? AppColors.accentColor
-                                                : AppColors.primaryColor,
-                                        backgroundColor: softBg,
-                                        labelStyle: TextStyle(
-                                          color:
-                                              isSelected
-                                                  ? AppColors.white1
-                                                  : textColor,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          side: BorderSide(
+                          if (product.requiresSizeSelection) ...[
+                            const SizedBox(height: 12),
+                            BlocBuilder<
+                              ProductDetailsCubit,
+                              ProductDetailsState
+                            >(
+                              bloc: cubitProductDetails,
+                              buildWhen:
+                                  (previous, current) =>
+                                      current is SizeSelected ||
+                                      current is ProductDetailsLoaded,
+                              builder: (context, sizeState) {
+                                final currentSize =
+                                    sizeState is SizeSelected
+                                        ? sizeState.size
+                                        : cubitProductDetails.selectedSize;
+                                return Wrap(
+                                  spacing: 10,
+                                  children:
+                                      ProductSize.values.map((itemSize) {
+                                        final isSelected =
+                                            currentSize == itemSize;
+                                        return ChoiceChip(
+                                          label: Text(itemSize.name),
+                                          selected: isSelected,
+                                          showCheckmark: false,
+                                          selectedColor:
+                                              isDark
+                                                  ? AppColors.accentColor
+                                                  : AppColors.primaryColor,
+                                          backgroundColor: softBg,
+                                          labelStyle: TextStyle(
                                             color:
                                                 isSelected
-                                                    ? (isDark
-                                                        ? AppColors.accentColor
-                                                        : AppColors.primaryColor)
-                                                    : borderColor,
+                                                    ? AppColors.white1
+                                                    : textColor,
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                        ),
-                                        onSelected:
-                                            (_) => cubitProductDetails
-                                                .selectSize(itemSize),
-                                      );
-                                    }).toList(),
-                              );
-                            },
-                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            side: BorderSide(
+                                              color:
+                                                  isSelected
+                                                      ? (isDark
+                                                          ? AppColors.accentColor
+                                                          : AppColors.primaryColor)
+                                                      : borderColor,
+                                            ),
+                                          ),
+                                          onSelected:
+                                              (_) => cubitProductDetails
+                                                  .selectSize(itemSize),
+                                        );
+                                      }).toList(),
+                                );
+                              },
+                            ),
+                          ],
                           const SizedBox(height: 20),
                           Text(
                             context.tr('description'),
@@ -520,6 +513,13 @@ class ProductDetailsPage extends StatelessWidget {
                                 isAdded
                                     ? null
                                     : () {
+                                      if (!product.requiresSizeSelection &&
+                                          cubitProductDetails.selectedSize ==
+                                              null) {
+                                        cubitProductDetails.selectSize(
+                                          ProductSize.M,
+                                        );
+                                      }
                                       if (cubitProductDetails.selectedSize !=
                                           null) {
                                         cubitProductDetails.addToCart(

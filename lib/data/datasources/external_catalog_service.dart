@@ -98,9 +98,15 @@ class ExternalCatalogService {
     if (!forceRefresh && (_cachedProducts == null || _cachedProducts!.isEmpty)) {
       final diskCached = await ProductLocalCache.instance.getCachedProducts();
       if (diskCached != null && diskCached.isNotEmpty) {
-        _cachedProducts = diskCached;
-        _cacheTimestamp = now;
-        return diskCached;
+        final filtered =
+            diskCached
+                .where((p) => p.category.toLowerCase() != 'groceries')
+                .toList();
+        if (filtered.isNotEmpty) {
+          _cachedProducts = filtered;
+          _cacheTimestamp = now;
+          return filtered;
+        }
       }
     }
 
@@ -116,7 +122,12 @@ class ExternalCatalogService {
           rawList
               .whereType<Map<String, dynamic>>()
               .map(_mapProduct)
-              .where((p) => p.id.isNotEmpty && p.imgUrl.isNotEmpty)
+              .where(
+                (p) =>
+                    p.id.isNotEmpty &&
+                    p.imgUrl.isNotEmpty &&
+                    p.category.toLowerCase() != 'groceries',
+              )
               .toList();
 
       if (mapped.isNotEmpty) {
@@ -140,8 +151,14 @@ class ExternalCatalogService {
         ignoreExpiration: true,
       );
       if (diskFallback != null && diskFallback.isNotEmpty) {
-        _cachedProducts = diskFallback;
-        return diskFallback;
+        final filtered =
+            diskFallback
+                .where((p) => p.category.toLowerCase() != 'groceries')
+                .toList();
+        if (filtered.isNotEmpty) {
+          _cachedProducts = filtered;
+          return filtered;
+        }
       }
       rethrow;
     }
@@ -188,11 +205,16 @@ class ExternalCatalogService {
         return rawList
             .whereType<Map<String, dynamic>>()
             .map(_mapProduct)
-            .where((p) => p.id.isNotEmpty && p.imgUrl.isNotEmpty)
+            .where(
+              (p) =>
+                  p.id.isNotEmpty &&
+                  p.imgUrl.isNotEmpty &&
+                  p.category.toLowerCase() != 'groceries',
+            )
             .toList();
       }
     } catch (_) {
-      final products = _cachedProducts ?? dummyProducts;
+      final products = _cachedProducts ?? const <ProductItemModel>[];
       final lower = trimmed.toLowerCase();
       return products
           .where(
@@ -240,7 +262,7 @@ class ExternalCatalogService {
     List<ProductItemModel> products,
   ) {
     final picks = products.take(4).toList();
-    if (picks.isEmpty) return dummyHomeCarouselItems;
+    if (picks.isEmpty) return const [];
     return picks
         .map(
           (p) => HomeCarouselItemModel(

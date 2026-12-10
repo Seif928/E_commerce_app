@@ -368,7 +368,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '${context.tr('size_label')}: ${cartItem.size.name}  •  ${context.tr('qty')}: ${cartItem.quantity}',
+                                      cartItem.product.requiresSizeSelection
+                                          ? '${context.tr('size_label')}: ${cartItem.size.name}  •  ${context.tr('qty')}: ${cartItem.quantity}'
+                                          : '${context.tr('qty')}: ${cartItem.quantity}',
                                       style: TextStyle(
                                         color: subtextColor,
                                         fontSize: 12,

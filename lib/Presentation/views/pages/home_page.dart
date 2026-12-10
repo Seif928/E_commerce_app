@@ -4,10 +4,10 @@ import 'package:e_commerce_app/Presentation/views/widgets/category_tab_view.dart
 import 'package:e_commerce_app/Presentation/views/widgets/home_tab_view.dart';
 import 'package:e_commerce_app/Presentation/views/widgets/notifications_sheet.dart';
 import 'package:e_commerce_app/Presentation/views/widgets/user_avatar.dart';
+import 'package:e_commerce_app/Presentation/views/widgets/verve_ai_dock_button.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
-import 'package:e_commerce_app/data/models/category_model.dart';
 import 'package:e_commerce_app/domain/entities/category.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:e_commerce_app/services/notification_service.dart';
@@ -72,7 +72,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       child: Builder(
         builder: (context) {
           return Scaffold(
-            body: SafeArea(
+            body: Stack(
+              children: [
+                SafeArea(
               child: Column(
                 children: [
                   Padding(
@@ -215,7 +217,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         final categories =
                             homeState is HomeLoaded
                                 ? homeState.categories
-                                : dummyCategories;
+                                : const <Category>[];
                         _openSearch(context, products, categories);
                       },
                       child: Container(
@@ -349,6 +351,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ],
               ),
             ),
+                const VerveAiDockButton(),
+              ],
+            ),
           );
         },
       ),
@@ -422,17 +427,7 @@ class _ProductSearchDelegate extends SearchDelegate<Product?> {
   }
 
   List<Category> _getCleanCategories() {
-    final list =
-        categories
-            .where(
-              (c) =>
-                  c.id != 'all' &&
-                  c.name.trim().toLowerCase() != 'all products' &&
-                  c.name.trim().toLowerCase() != 'all',
-            )
-            .toList();
-    if (list.isNotEmpty) return list;
-    return dummyCategories
+    return categories
         .where(
           (c) =>
               c.id != 'all' &&

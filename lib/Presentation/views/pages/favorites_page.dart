@@ -5,6 +5,7 @@ import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -179,39 +180,25 @@ class FavoritesPage extends StatelessWidget {
                                     buildWhen:
                                         (previous, current) =>
                                             current is FavoriteLoaded ||
-                                            (current is FavoriteRemoving &&
-                                                current.productId == item.id) ||
                                             current is FavoriteRemoveError,
                                     builder: (context, favState) {
-                                      final removing =
-                                          favState is FavoriteRemoving &&
-                                          favState.productId == item.id;
                                       return Container(
                                         padding: const EdgeInsets.all(5),
                                         decoration: BoxDecoration(
                                           color: cardBg,
                                           shape: BoxShape.circle,
                                         ),
-                                        child:
-                                            removing
-                                                ? const SizedBox(
-                                                  height: 18,
-                                                  width: 18,
-                                                  child:
-                                                      CircularProgressIndicator.adaptive(
-                                                        strokeWidth: 2,
-                                                      ),
-                                                )
-                                                : InkWell(
-                                                  onTap:
-                                                      () => cubit
-                                                          .removeFavorite(item),
-                                                  child: const Icon(
-                                                    Icons.favorite_rounded,
-                                                    color: AppColors.red,
-                                                    size: 18,
-                                                  ),
-                                                ),
+                                        child: InkWell(
+                                          onTap: () {
+                                            HapticFeedback.lightImpact();
+                                            cubit.removeFavorite(item);
+                                          },
+                                          child: const Icon(
+                                            Icons.favorite_rounded,
+                                            color: AppColors.red,
+                                            size: 18,
+                                          ),
+                                        ),
                                       );
                                     },
                                   ),

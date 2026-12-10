@@ -1,10 +1,12 @@
 import 'package:e_commerce_app/Presentation/controller/add_new_card_cubit/payment_methods_cubit.dart';
 import 'package:e_commerce_app/Presentation/controller/auth_cubit/auth_cubit.dart';
+import 'package:e_commerce_app/Presentation/controller/chatbot_cubit/chatbot_cubit.dart';
 import 'package:e_commerce_app/Presentation/controller/checkout_cubit/checkout_cubit.dart';
 import 'package:e_commerce_app/Presentation/controller/choose_location_cubit/choose_location_cubit.dart';
 import 'package:e_commerce_app/Presentation/controller/product_details_cubit/product_details_cubit.dart';
 import 'package:e_commerce_app/Presentation/views/pages/add_new_card_page.dart';
 import 'package:e_commerce_app/Presentation/views/pages/cart_page.dart';
+import 'package:e_commerce_app/Presentation/views/pages/chatbot_page.dart';
 import 'package:e_commerce_app/Presentation/views/pages/checkout_page.dart'
     show CheckoutPage;
 import 'package:e_commerce_app/Presentation/views/pages/choose_location_page.dart';
@@ -137,6 +139,14 @@ class AppRouter {
       case AppRoute.editProfileRoute:
         return MaterialPageRoute(
           builder: (_) => const EditProfile(),
+          settings: settings,
+        );
+      case AppRoute.chatbotRoute:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => ChatbotCubit(),
+            child: const ChatbotPage(),
+          ),
           settings: settings,
         );
       default:

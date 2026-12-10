@@ -43,5 +43,3 @@ class AddToCartModel extends CartItem {
     );
   }
 }
-
-List<AddToCartModel> dummyCart = [];

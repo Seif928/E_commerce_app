@@ -4,6 +4,7 @@ import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductItem extends StatelessWidget {
@@ -133,45 +134,37 @@ class ProductItem extends StatelessWidget {
                       buildWhen:
                           (previous, current) =>
                               current is FavoriteLoaded ||
-                              current is FavoriteInitial ||
-                              (current is SetFavoriteLoading &&
-                                  current.productId == productItem.id) ||
-                              (current is FavoriteRemoving &&
-                                  current.productId == productItem.id),
+                              current is FavoriteInitial,
                       builder: (context, state) {
-                        final isFavLoading =
-                            (state is SetFavoriteLoading &&
-                                state.productId == productItem.id) ||
-                            (state is FavoriteRemoving &&
-                                state.productId == productItem.id);
-
-                        if (isFavLoading) {
-                          return const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                            ),
-                          );
-                        }
-
                         final isFav =
                             state is FavoriteLoaded
                                 ? state.favoriteProducts.any(
                                   (p) => p.id == productItem.id,
                                 )
-                                : productItem.isFavorite;
+                                : favoritCubit.isFavorite(productItem.id) ||
+                                    productItem.isFavorite;
 
                         return InkWell(
-                          onTap: () async {
-                            await favoritCubit.setFavorite(productItem);
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            favoritCubit.setFavorite(productItem);
                           },
-                          child: Icon(
-                            isFav
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 18,
-                            color: isFav ? AppColors.red : textColor,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            transitionBuilder: (child, animation) {
+                              return ScaleTransition(
+                                scale: animation,
+                                child: child,
+                              );
+                            },
+                            child: Icon(
+                              isFav
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              key: ValueKey<bool>(isFav),
+                              size: 18,
+                              color: isFav ? AppColors.red : textColor,
+                            ),
                           ),
                         );
                       },

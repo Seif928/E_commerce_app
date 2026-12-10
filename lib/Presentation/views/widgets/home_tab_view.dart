@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:e_commerce_app/Presentation/controller/home_cubit/home_cubit.dart';
+import 'package:e_commerce_app/Presentation/views/widgets/catalog_empty_state.dart';
+import 'package:e_commerce_app/Presentation/views/widgets/catalog_shimmer_loading.dart';
 import 'package:e_commerce_app/Presentation/views/widgets/product_item.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
@@ -36,8 +38,21 @@ class HomeTabView extends StatelessWidget {
               current is HomeError,
       builder: (context, state) {
         if (state is HomeLoading) {
-          return const Center(child: CircularProgressIndicator.adaptive());
+          return const CatalogShimmerLoading();
         } else if (state is HomeLoaded) {
+          if (state.products.isEmpty && state.carouselItems.isEmpty) {
+            return CatalogEmptyState(
+              icon: Icons.wifi_off_rounded,
+              title: context.isArabic
+                  ? 'لا توجد منتجات متاحة حالياً'
+                  : 'No products available',
+              subtitle: context.isArabic
+                  ? 'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى'
+                  : 'Check your internet connection and try again',
+              onRetry: () => context.read<HomeCubit>().getHomeData(),
+            );
+          }
+
           final displayedProducts =
               selectedCategory == null
                   ? state.products
@@ -64,7 +79,8 @@ class HomeTabView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FlutterCarousel.builder(
+                  if (state.carouselItems.isNotEmpty)
+                    FlutterCarousel.builder(
                     itemCount: state.carouselItems.length,
                     itemBuilder: (context, itemIndex, pageViewIndex) {
                       final banner = state.carouselItems[itemIndex];
@@ -309,8 +325,15 @@ class HomeTabView extends StatelessWidget {
             ),
           );
         } else if (state is HomeError) {
-          return Center(
-            child: Text(state.message, style: TextStyle(color: textColor)),
+          return CatalogEmptyState(
+            icon: Icons.error_outline_rounded,
+            title: context.isArabic
+                ? 'تعذر تحميل المنتجات'
+                : 'Failed to load products',
+            subtitle: context.isArabic
+                ? 'حدث خطأ أثناء تحميل البيانات، حاول مرة أخرى'
+                : 'Something went wrong while loading data. Please try again.',
+            onRetry: () => context.read<HomeCubit>().getHomeData(),
           );
         } else {
           return const SizedBox.shrink();

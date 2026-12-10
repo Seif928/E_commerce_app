@@ -22,26 +22,3 @@ class HomeCarouselItemModel extends CarouselItem {
     );
   }
 }
-
-List<HomeCarouselItemModel> dummyHomeCarouselItems = [
-  const HomeCarouselItemModel(
-    id: '88',
-    imgUrl:
-        'https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp',
-  ),
-  const HomeCarouselItemModel(
-    id: '78',
-    imgUrl:
-        'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp',
-  ),
-  const HomeCarouselItemModel(
-    id: '6',
-    imgUrl:
-        'https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/1.webp',
-  ),
-  const HomeCarouselItemModel(
-    id: '93',
-    imgUrl:
-        'https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp',
-  ),
-];

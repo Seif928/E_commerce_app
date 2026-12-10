@@ -29,10 +29,7 @@ class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
     } catch (_) {
       // Fall back to bundled catalog.
     }
-    return dummyProducts.firstWhere(
-      (product) => product.id == productId,
-      orElse: () => throw Exception('Product not found'),
-    );
+    throw Exception('Product not found');
   }
 
   @override
