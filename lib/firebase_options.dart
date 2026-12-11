@@ -46,7 +46,7 @@ class DefaultFirebaseOptions {
     appId: '1:318651917402:web:41c7ce74c31ac48912a463',
     messagingSenderId: '318651917402',
     projectId: 'e-commerce-app-902b2',
-    authDomain: 'e-commerce-app-902b2.firebaseapp.com',
+    authDomain: 'verve-store-brown.vercel.app',
     storageBucket: 'e-commerce-app-902b2.firebasestorage.app',
     measurementId: 'G-RDQ5W0MFC4',
   );
