@@ -99,20 +99,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> authenticateWithFacebook() async {
-    emit(const FacebookAuthenticating());
-    try {
-      final result = await _authRepository.authenticateWithFacebook();
-      if (result) {
-        emit(const FacebookAuthDone());
-      } else {
-        emit(const FacebookAuthError('Facebook authentication failed'));
-      }
-    } catch (e) {
-      emit(FacebookAuthError(e.toString()));
-    }
-  }
-
   Future<void> sendPasswordResetEmail(String email) async {
     emit(const PasswordResetLoading());
     try {

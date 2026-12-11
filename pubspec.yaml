@@ -24,7 +24,6 @@ dependencies:
   group_button: ^5.3.4
   persistent_bottom_nav_bar_v2: ^6.3.2
   firebase_auth: ^6.5.4
-  flutter_facebook_auth: ^7.1.6
   google_sign_in: ^7.2.0
   cloud_firestore: ^6.6.0
   flutter_spinkit: ^5.2.2
