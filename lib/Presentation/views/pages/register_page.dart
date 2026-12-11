@@ -234,33 +234,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     );
                   },
                 ),
-                const SizedBox(height: 12),
-                BlocConsumer<AuthCubit, AuthState>(
-                  bloc: cubit,
-                  listenWhen:
-                      (previous, current) =>
-                          current is FacebookAuthDone ||
-                          current is FacebookAuthError,
-                  listener: (context, state) {
-                    if (state is FacebookAuthDone) {
-                      _onAuthSucceeded(context);
-                    } else if (state is FacebookAuthError) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(context.trError(state.message))));
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state is FacebookAuthenticating) {
-                      return SocialMediaButton(isLoading: true);
-                    }
-                    return SocialMediaButton(
-                      text: context.tr('continue_facebook'),
-                      imgUrl: ImageUtils.faceBookImgUrl,
-                      onTap: () async => await cubit.authenticateWithFacebook(),
-                    );
-                  },
-                ),
               ],
             ),
           ),

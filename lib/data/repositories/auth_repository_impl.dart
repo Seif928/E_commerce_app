@@ -5,7 +5,6 @@ import 'package:e_commerce_app/domain/entities/app_user.dart';
 import 'package:e_commerce_app/domain/repositories/auth_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -113,34 +112,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<bool> authenticateWithFacebook() async {
-    try {
-      final loginResult = await FacebookAuth.instance.login();
-      if (loginResult.status != LoginStatus.success) {
-        throw Exception(
-          loginResult.message ?? 'Facebook authentication cancelled or failed',
-        );
-      }
-
-      final accessToken = loginResult.accessToken;
-      if (accessToken == null) {
-        throw Exception('Facebook access token is missing');
-      }
-
-      final credential = FacebookAuthProvider.credential(
-        accessToken.tokenString,
-      );
-      final userCredential = await _firebaseAuth.signInWithCredential(
-        credential,
-      );
-      await _ensureSocialUserDocument(userCredential.user);
-      return userCredential.user != null;
-    } on FirebaseAuthException catch (e) {
-      throw Exception(e.message ?? 'Facebook authentication failed (${e.code})');
-    }
-  }
-
-  @override
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _firebaseAuth.sendPasswordResetEmail(email: email.trim());
@@ -154,9 +125,6 @@ class AuthRepositoryImpl implements AuthRepository {
     if (!kIsWeb) {
       try {
         await _googleSignIn.signOut();
-      } catch (_) {}
-      try {
-        await FacebookAuth.instance.logOut();
       } catch (_) {}
     }
     try {
