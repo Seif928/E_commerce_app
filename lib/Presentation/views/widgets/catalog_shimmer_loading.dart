@@ -1,4 +1,5 @@
 import 'package:e_commerce_app/core/utils/app_colors.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:flutter/material.dart';
 
 /// Animated skeleton shimmer placeholder for Home and Category loading states.
@@ -58,41 +59,52 @@ class _CatalogShimmerLoadingState extends State<CatalogShimmerLoading>
           );
         }
 
-        return SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Carousel skeleton
-              _box(height: 168, radius: 20, color: color),
-              const SizedBox(height: 16),
-              // Filter chips skeleton
-              Row(
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth;
+            final cols = ResponsiveLayout.productGridColumns(maxWidth);
+            return SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _box(width: 68, height: 34, radius: 18, color: color),
-                  const SizedBox(width: 8),
-                  _box(width: 92, height: 34, radius: 18, color: color),
-                  const SizedBox(width: 8),
-                  _box(width: 84, height: 34, radius: 18, color: color),
+                  // Carousel skeleton
+                  _box(
+                    height: ResponsiveLayout.carouselHeight(maxWidth),
+                    radius: 20,
+                    color: color,
+                  ),
+                  const SizedBox(height: 16),
+                  // Filter chips skeleton
+                  Row(
+                    children: [
+                      _box(width: 68, height: 34, radius: 18, color: color),
+                      const SizedBox(width: 8),
+                      _box(width: 92, height: 34, radius: 18, color: color),
+                      const SizedBox(width: 8),
+                      _box(width: 84, height: 34, radius: 18, color: color),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  // Product grid skeleton
+                  GridView.builder(
+                    itemCount: cols * 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      childAspectRatio:
+                          ResponsiveLayout.productAspectRatio(maxWidth),
+                    ),
+                    itemBuilder: (_, __) => _box(radius: 18, color: color),
+                  ),
                 ],
               ),
-              const SizedBox(height: 18),
-              // Product grid skeleton
-              GridView.builder(
-                itemCount: 4,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 14,
-                  crossAxisSpacing: 14,
-                  childAspectRatio: 0.65,
-                ),
-                itemBuilder: (_, __) => _box(radius: 18, color: color),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );

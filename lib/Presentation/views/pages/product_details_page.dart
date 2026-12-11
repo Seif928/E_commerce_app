@@ -5,6 +5,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/counter_widget.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -180,7 +181,9 @@ class ProductDetailsPage extends StatelessWidget {
                 ),
               ],
             ),
-            body: Column(
+            body: WebContentWrapper(
+              maxWidth: 960,
+              child: Column(
               children: [
                 SizedBox(
                   height: size.height * 0.32,
@@ -399,6 +402,7 @@ class ProductDetailsPage extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
             ),
             bottomNavigationBar: Container(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),

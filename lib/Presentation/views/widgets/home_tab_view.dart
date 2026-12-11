@@ -6,6 +6,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/product_item.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
@@ -71,14 +72,17 @@ class HomeTabView extends StatelessWidget {
                 .map((c) => c.name),
           ];
 
-          return RefreshIndicator(
-            onRefresh: () => context.read<HomeCubit>().getHomeData(),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = constraints.maxWidth;
+              return RefreshIndicator(
+                onRefresh: () => context.read<HomeCubit>().getHomeData(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                   if (state.carouselItems.isNotEmpty)
                     FlutterCarousel.builder(
                     itemCount: state.carouselItems.length,
@@ -193,7 +197,7 @@ class HomeTabView extends StatelessWidget {
                       );
                     },
                     options: FlutterCarouselOptions(
-                      height: 175,
+                      height: ResponsiveLayout.carouselHeight(maxWidth),
                       viewportFraction: 1.0,
                       showIndicator: true,
                       autoPlay: true,
@@ -298,11 +302,13 @@ class HomeTabView extends StatelessWidget {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
+                          SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount:
+                                ResponsiveLayout.productGridColumns(maxWidth),
                             mainAxisSpacing: 14,
                             crossAxisSpacing: 14,
-                            childAspectRatio: 0.65,
+                            childAspectRatio:
+                                ResponsiveLayout.productAspectRatio(maxWidth),
                           ),
                       itemBuilder: (context, index) {
                         final product = displayedProducts[index];
@@ -323,6 +329,8 @@ class HomeTabView extends StatelessWidget {
                 ],
               ),
             ),
+          );
+            },
           );
         } else if (state is HomeError) {
           return CatalogEmptyState(

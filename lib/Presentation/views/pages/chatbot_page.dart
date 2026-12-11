@@ -4,6 +4,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/verve_ai_dock_button.d
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:e_commerce_app/domain/entities/chat_message.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:flutter/material.dart';
@@ -107,7 +108,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
           ),
         ],
       ),
-      body: BlocConsumer<ChatbotCubit, ChatbotState>(
+      body: WebContentWrapper(
+        maxWidth: 920,
+        child: BlocConsumer<ChatbotCubit, ChatbotState>(
         listener: (_, __) => _scrollToBottom(),
         builder: (context, state) {
           return Column(
@@ -225,6 +228,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
             ],
           );
         },
+      ),
       ),
     );
   }

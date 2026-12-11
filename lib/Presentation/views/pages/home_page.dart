@@ -8,6 +8,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/verve_ai_dock_button.d
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:e_commerce_app/domain/entities/category.dart';
 import 'package:e_commerce_app/domain/entities/product.dart';
 import 'package:e_commerce_app/services/notification_service.dart';
@@ -75,8 +76,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             body: Stack(
               children: [
                 SafeArea(
-              child: Column(
-                children: [
+                  child: WebContentWrapper(
+                    child: Column(
+                      children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16.0,
@@ -350,6 +352,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                 ],
               ),
+                  ),
             ),
                 const VerveAiDockButton(),
               ],

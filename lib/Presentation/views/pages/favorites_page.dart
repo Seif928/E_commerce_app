@@ -4,6 +4,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/notifications_sheet.da
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -96,18 +97,24 @@ class FavoritesPage extends StatelessWidget {
                 ),
               );
             }
-            return RefreshIndicator(
-              onRefresh: () async => await cubit.getFavoriteProducts(),
-              child: GridView.builder(
-                padding: const EdgeInsets.all(16),
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: favoriteProduct.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.67,
-                ),
+            return WebContentWrapper(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final maxWidth = constraints.maxWidth;
+                  return RefreshIndicator(
+                    onRefresh: () async => await cubit.getFavoriteProducts(),
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(16),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: favoriteProduct.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount:
+                            ResponsiveLayout.productGridColumns(maxWidth),
+                        crossAxisSpacing: 14,
+                        mainAxisSpacing: 14,
+                        childAspectRatio:
+                            ResponsiveLayout.productAspectRatio(maxWidth),
+                      ),
                 itemBuilder: (context, index) {
                   final item = favoriteProduct[index];
                   return InkWell(
@@ -242,6 +249,9 @@ class FavoritesPage extends StatelessWidget {
                       ),
                     ),
                   );
+                },
+              ),
+            );
                 },
               ),
             );
