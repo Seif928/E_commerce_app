@@ -43,6 +43,24 @@ class Product {
     this.averageRate = 4.5,
   });
 
+  bool get requiresSizeSelection {
+    final lower = category.toLowerCase();
+    const sizedKeywords = [
+      'shirt',
+      'shoe',
+      'dress',
+      'top',
+      'jacket',
+      'pant',
+      'jean',
+      'cloth',
+      'wear',
+      'hoodie',
+      'sneaker',
+    ];
+    return sizedKeywords.any(lower.contains);
+  }
+
   Product copyWith({
     String? id,
     String? name,

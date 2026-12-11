@@ -38,7 +38,7 @@ class HomeRepositoryImpl implements HomeRepository {
     } catch (_) {
       // Ignore Firestore failure and use bundled catalog.
     }
-    return dummyProducts;
+    return const [];
   }
 
   @override
@@ -67,7 +67,7 @@ class HomeRepositoryImpl implements HomeRepository {
       );
       if (result.isNotEmpty) return result;
     } catch (_) {}
-    return dummyHomeCarouselItems;
+    return const [];
   }
 
   @override
@@ -91,6 +91,6 @@ class HomeRepositoryImpl implements HomeRepository {
       );
       if (result.isNotEmpty) return result;
     } catch (_) {}
-    return dummyCategories;
+    return const [];
   }
 }

@@ -14,19 +14,19 @@ class ProfilePage extends StatelessWidget {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(
-                context,
-                rootNavigator: true,
-              ).pushNamedAndRemoveUntil(AppRoute.homeRoute, (route) => false);
-            }
-          },
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-        ),
+        automaticallyImplyLeading: false,
+        leading:
+            Navigator.of(context).canPop()
+                ? IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(
+                    context.isArabic
+                        ? Icons.arrow_forward_ios_rounded
+                        : Icons.arrow_back_ios_new_rounded,
+                    size: 18,
+                  ),
+                )
+                : null,
         title: Text(context.tr('nav_account')),
         actions: [
           IconButton(

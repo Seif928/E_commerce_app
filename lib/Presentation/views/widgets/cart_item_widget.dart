@@ -97,24 +97,25 @@ class CartItemWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: softBg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${context.tr('size_label')}: ${cartItem.size.name}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: subtextColor,
-                      fontWeight: FontWeight.w600,
+                if (cartItem.product.requiresSizeSelection)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: softBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${context.tr('size_label')}: ${cartItem.size.name}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: subtextColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -1,7 +1,9 @@
 import 'package:e_commerce_app/Presentation/controller/home_cubit/home_cubit.dart';
+import 'package:e_commerce_app/Presentation/views/widgets/catalog_empty_state.dart';
+import 'package:e_commerce_app/Presentation/views/widgets/catalog_shimmer_loading.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
-import 'package:e_commerce_app/data/models/category_model.dart';
+import 'package:e_commerce_app/domain/entities/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,10 +17,34 @@ class CategoryTabView extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         if (state is HomeLoading) {
-          return const Center(child: CircularProgressIndicator.adaptive());
+          return const CatalogShimmerLoading(isCategoryTab: true);
+        }
+        if (state is HomeError) {
+          return CatalogEmptyState(
+            icon: Icons.error_outline_rounded,
+            title: context.isArabic
+                ? 'تعذر تحميل الفئات'
+                : 'Failed to load categories',
+            subtitle: context.isArabic
+                ? 'حدث خطأ أثناء تحميل البيانات، حاول مرة أخرى'
+                : 'Something went wrong while loading data. Please try again.',
+            onRetry: () => context.read<HomeCubit>().getHomeData(),
+          );
         }
         final categories =
-            state is HomeLoaded ? state.categories : dummyCategories;
+            state is HomeLoaded ? state.categories : const <Category>[];
+        if (categories.isEmpty) {
+          return CatalogEmptyState(
+            icon: Icons.category_outlined,
+            title: context.isArabic
+                ? 'لا توجد فئات متاحة حالياً'
+                : 'No categories available',
+            subtitle: context.isArabic
+                ? 'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى'
+                : 'Check your internet connection and try again',
+            onRetry: () => context.read<HomeCubit>().getHomeData(),
+          );
+        }
         return ListView.separated(
           padding: const EdgeInsets.only(bottom: 24),
           itemCount: categories.length,

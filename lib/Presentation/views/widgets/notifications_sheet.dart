@@ -37,12 +37,16 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
     });
   }
 
-  String _formatTime(DateTime time) {
+  String _formatTime(DateTime time, bool isArabic) {
     final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return isArabic ? 'الآن' : 'Just now';
+    if (diff.inMinutes < 60) {
+      return isArabic ? 'منذ ${diff.inMinutes} د' : '${diff.inMinutes}m ago';
+    }
+    if (diff.inHours < 24) {
+      return isArabic ? 'منذ ${diff.inHours} س' : '${diff.inHours}h ago';
+    }
+    return isArabic ? 'منذ ${diff.inDays} ي' : '${diff.inDays}d ago';
   }
 
   IconData _iconForType(String type) {
@@ -180,6 +184,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final item = notifications[index];
+                      final isArabic = context.isArabic;
                       final color = _colorForType(item.type);
                       return Container(
                         padding: const EdgeInsets.all(12),
@@ -214,7 +219,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          item.title,
+                                          item.localizedTitle(isArabic),
                                           style: TextStyle(
                                             fontWeight: FontWeight.w700,
                                             fontSize: 14.5,
@@ -223,7 +228,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                         ),
                                       ),
                                       Text(
-                                        _formatTime(item.timestamp),
+                                        _formatTime(item.timestamp, isArabic),
                                         style: const TextStyle(
                                           fontSize: 11,
                                           color: AppColors.grey1,
@@ -233,7 +238,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    item.body,
+                                    item.localizedBody(isArabic),
                                     style: const TextStyle(
                                       color: AppColors.grey1,
                                       fontSize: 12.5,
