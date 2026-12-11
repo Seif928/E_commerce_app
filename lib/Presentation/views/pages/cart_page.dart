@@ -3,6 +3,7 @@ import 'package:e_commerce_app/Presentation/views/widgets/cart_item_widget.dart'
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dash/flutter_dash.dart';
@@ -42,7 +43,9 @@ class CartPage extends StatelessWidget {
           title: Text(context.tr('cart_title')),
         ),
         body: SafeArea(
-          child: Builder(
+          child: WebContentWrapper(
+            maxWidth: 920,
+            child: Builder(
             builder: (context) {
               final cubit = BlocProvider.of<CartCubit>(context);
               return BlocBuilder<CartCubit, CartState>(
@@ -215,6 +218,7 @@ class CartPage extends StatelessWidget {
                 },
               );
             },
+          ),
           ),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:e_commerce_app/data/models/user_data.dart';
 import 'package:e_commerce_app/domain/entities/app_user.dart';
 import 'package:e_commerce_app/domain/repositories/auth_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -72,6 +73,17 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> authenticateWithGoogle() async {
     try {
+      if (kIsWeb) {
+        final googleProvider = GoogleAuthProvider()
+          ..addScope('email')
+          ..addScope('profile');
+        final userCredential = await _firebaseAuth.signInWithPopup(
+          googleProvider,
+        );
+        await _ensureSocialUserDocument(userCredential.user);
+        return userCredential.user != null;
+      }
+
       await _initGoogleSignIn();
 
       final GoogleSignInAccount gUser = await _googleSignIn.authenticate();

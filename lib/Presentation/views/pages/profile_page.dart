@@ -2,6 +2,7 @@ import 'package:e_commerce_app/Presentation/controller/porfile_cubit/cubit/profi
 import 'package:e_commerce_app/Presentation/views/widgets/profile_body_widget.dart';
 import 'package:e_commerce_app/core/localization/app_localizations.dart';
 import 'package:e_commerce_app/core/utils/app_route.dart';
+import 'package:e_commerce_app/core/utils/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -40,7 +41,9 @@ class ProfilePage extends StatelessWidget {
           ),
         ],
       ),
-      body: BlocConsumer<ProfileCubit, ProfileState>(
+      body: WebContentWrapper(
+        maxWidth: 920,
+        child: BlocConsumer<ProfileCubit, ProfileState>(
         bloc: cubit,
         listenWhen:
             (previous, current) =>
@@ -116,6 +119,7 @@ class ProfilePage extends StatelessWidget {
             ),
           );
         },
+      ),
       ),
     );
   }

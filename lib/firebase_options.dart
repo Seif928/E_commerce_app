@@ -42,12 +42,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyB_oN-hgEjSQEORnjgckJOp70_J8A-gUJ4',
-    appId: '1:788170634537:web:c503a2bd8c39a0cf547338',
-    messagingSenderId: '788170634537',
-    projectId: 'device-streaming-3273809b',
-    authDomain: 'device-streaming-3273809b.firebaseapp.com',
-    storageBucket: 'device-streaming-3273809b.firebasestorage.app',
+    apiKey: 'AIzaSyD4htmRyQ1aMdBo1uJR6OLxj3B_I6WSVOU',
+    appId: '1:318651917402:web:41c7ce74c31ac48912a463',
+    messagingSenderId: '318651917402',
+    projectId: 'e-commerce-app-902b2',
+    authDomain: 'e-commerce-app-902b2.firebaseapp.com',
+    storageBucket: 'e-commerce-app-902b2.firebasestorage.app',
+    measurementId: 'G-RDQ5W0MFC4',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
