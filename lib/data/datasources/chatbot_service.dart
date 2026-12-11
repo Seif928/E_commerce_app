@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:e_commerce_app/data/datasources/api_paths.dart';
+import 'package:http/http.dart' as http;
 import 'package:e_commerce_app/data/datasources/firestore_services.dart';
 import 'package:e_commerce_app/data/repositories/auth_repository_impl.dart';
 import 'package:e_commerce_app/data/repositories/cart_repository_impl.dart';
@@ -327,13 +327,10 @@ class ChatbotService {
     List<Product> matchedProducts,
     bool useArabic,
   ) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final uri = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$_geminiApiKey',
       );
-      final request = await client.postUrl(uri);
-      request.headers.contentType = ContentType.json;
 
       final catalogSummary = matchedProducts
           .map((p) => '${p.name} (\$${p.price}, ${p.category}, rate ${p.averageRate})')
@@ -345,20 +342,24 @@ class ChatbotService {
           '${catalogSummary.isNotEmpty ? "Relevant store products: $catalogSummary." : ""} '
           'User message: $userMessage';
 
-      request.write(jsonEncode({
-        'contents': [
-          {
-            'parts': [
-              {'text': prompt}
-            ]
-          }
-        ]
-      }));
+      final response = await http
+          .post(
+            uri,
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'contents': [
+                {
+                  'parts': [
+                    {'text': prompt}
+                  ]
+                }
+              ]
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
 
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) return null;
-      final body = await response.transform(utf8.decoder).join();
-      final decoded = jsonDecode(body) as Map<String, dynamic>;
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
       final candidates = decoded['candidates'] as List?;
       if (candidates == null || candidates.isEmpty) return null;
       final parts = candidates.first['content']?['parts'] as List?;
@@ -366,8 +367,6 @@ class ChatbotService {
       return parts.first['text']?.toString().trim();
     } catch (_) {
       return null;
-    } finally {
-      client.close(force: true);
     }
   }
 }

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:e_commerce_app/core/utils/app_colors.dart';
 import 'package:e_commerce_app/data/datasources/product_local_cache.dart';
@@ -7,6 +6,7 @@ import 'package:e_commerce_app/data/models/category_model.dart';
 import 'package:e_commerce_app/data/models/home_carosel_item_model.dart';
 import 'package:e_commerce_app/data/models/product_item_model.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 /// Fetches live catalog products, product details, and search results from DummyJSON API.
 class ExternalCatalogService {
@@ -29,23 +29,17 @@ class ExternalCatalogService {
   ];
 
   Future<Map<String, dynamic>> _getJson(String url) async {
-    final client = HttpClient()..connectionTimeout = _timeout;
-    try {
-      final request = await client.getUrl(Uri.parse(url)).timeout(_timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close().timeout(_timeout);
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
-      }
-      final body = await response.transform(utf8.decoder).join().timeout(_timeout);
-      final decoded = jsonDecode(body);
-      if (decoded is Map<String, dynamic>) {
-        return decoded;
-      }
-      throw const FormatException('Unexpected JSON payload');
-    } finally {
-      client.close(force: true);
+    final response = await http
+        .get(Uri.parse(url), headers: const {'Accept': 'application/json'})
+        .timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw Exception('HTTP ${response.statusCode}');
     }
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw const FormatException('Unexpected JSON payload');
   }
 
   String _formatCategory(String raw) {
