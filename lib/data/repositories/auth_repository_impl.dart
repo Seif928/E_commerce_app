@@ -151,12 +151,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    try {
-      await _googleSignIn.signOut();
-    } catch (_) {}
-    try {
-      await FacebookAuth.instance.logOut();
-    } catch (_) {}
+    if (!kIsWeb) {
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {}
+      try {
+        await FacebookAuth.instance.logOut();
+      } catch (_) {}
+    }
     try {
       await _firebaseAuth.signOut();
     } catch (_) {}
